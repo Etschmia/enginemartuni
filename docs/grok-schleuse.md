@@ -186,3 +186,19 @@ Falls die Auslagerung wieder zurückgedreht werden soll:
 
 Beide Skripte teilen sich Zustandsdateien, Config und Quarantäne, es gibt
 keine Migration.
+
+## Zweite Schleuse: Voigtsbach / Kestrel (seit 03.12.2026)
+
+Der Bot **Voigtsbach** (Engine Kestrel, `lichess-bot-kestrel.service` auf diesem Host) wird über eine **eigene** Schleuse analysiert, nicht über `~/grok_bot_schleuse/`:
+
+| Was | Wo |
+|---|---|
+| PGNs | `/home/librechat/kestrel_games/game_records/` |
+| Schleuse | `~/kestrel_schleuse/{outbox,inbox,done}` (gleiches Protokoll wie oben) |
+| Config | `tools/schleuse_kestrel.config.json` |
+| Zustandsdatei | `/home/librechat/kestrel_games/analyse-kestrel.json` |
+| Quarantäne | `/home/librechat/kestrel_games/schleuse.quarantine.json` (Config-Schlüssel `quarantine`) |
+| Cron hier | `5-59/10 * * * *` `schleuse_sync.py --config tools/schleuse_kestrel.config.json` (um 5 Min versetzt, gemeinsamer PID-Lock) |
+| Worker auf Horst | zweite Instanz von `schleuse_worker.py` mit `SCHLEUSE_REMOTE_DIR=/home/librechat/kestrel_schleuse`, `SCHLEUSE_PLAYER=Voigtsbach` und eigenem `SCHLEUSE_WORK_DIR` / `SCHLEUSE_LOG_PATH` / `SCHLEUSE_PID_PATH` |
+
+**Warum getrennt:** Der Import merged *jede* `inbox/*.json` in die Zustandsdatei des jeweiligen Laufs, und `save_quarantine` wirft Einträge weg, deren PGN nicht im eigenen `game-dir` liegt. In einer gemeinsamen Schleuse würden Voigtsbach-Blunder in Martunis Kennzahlen landen. **`SCHLEUSE_PLAYER` ist Pflicht:** `analyze_blunders.py --player` steht sonst auf „Martuni“, und jede Voigtsbach-Partie würde als „player not found“ übersprungen, mit leerem Ergebnis. Die Archivierung (`archive_after_rollout.py`, Skill `martuni-archiv`) betrifft nur Martunis Dateien.

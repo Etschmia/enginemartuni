@@ -1,0 +1,8 @@
+{
+  "game-dir": "/home/librechat/kestrel_games/game_records/",
+  "schleuse-dir": "~/kestrel_schleuse",
+  "output": "/home/librechat/kestrel_games/analyse-kestrel.json",
+  "variant-output": "/home/librechat/kestrel_games/analyse-kestrel-varianten.json",
+  "quarantine": "/home/librechat/kestrel_games/schleuse.quarantine.json",
+  "max-failures": 3
+}

@@ -41,6 +41,14 @@ deshalb funktionieren `~/bin/info`, `analyze_blunders.py --report` und die
 Archivierungsroutine unverändert. Config ist dieselbe wie beim alten Cron
 (tools/analyze_cron.config.json), neu sind nur die optionalen Schlüssel
 `schleuse-dir` (Default ~/grok_bot_schleuse) und `max-outbox` (Default 50).
+
+Zweiter Bot (Voigtsbach/Kestrel, seit 03.12.2026): eigener Lauf mit eigener
+Config (`--config tools/schleuse_kestrel.config.json`), die eine eigene
+`schleuse-dir` und eine eigene `quarantine`-Datei setzt. Getrennt muss beides
+sein: der Import merged *jede* inbox-Datei in die Zustandsdatei dieses Laufs,
+und save_quarantine wirft Einträge weg, deren PGN nicht im eigenen game-dir
+liegt. Relative Pfade in der Config gelten ab Repo-Wurzel, absolute so wie sie
+sind.
 """
 
 from __future__ import annotations
@@ -325,6 +333,8 @@ def main() -> int:
         max_failures = int(cfg.get("max-failures", ac.DEFAULT_MAX_FAILURES))
         max_outbox = int(cfg.get("max-outbox", DEFAULT_MAX_OUTBOX))
 
+        if cfg.get("quarantine"):
+            ac.QUARANTINE_PATH = (REPO_ROOT / os.path.expanduser(str(cfg["quarantine"]))).resolve()
         failures = ac.load_quarantine()
 
         imported, failed = import_results(

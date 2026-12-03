@@ -36,6 +36,11 @@ ENGINE_PATH = _env("SCHLEUSE_ENGINE_PATH", "/usr/games:/workspace/tools")
 
 ENGINE_LABEL = _env("SCHLEUSE_ENGINE_LABEL", "Stockfish 17.1")
 VARIANT_ENGINE_LABEL = _env("SCHLEUSE_VARIANT_ENGINE_LABEL", "Fairy-Stockfish 11.1 LB 64")
+# Whose moves to analyze (analyze_blunders.py --player). Empty = its default
+# ("Martuni"). A second worker instance for another bot sets this, e.g.
+# SCHLEUSE_PLAYER=Voigtsbach together with its own SCHLEUSE_REMOTE_DIR,
+# SCHLEUSE_WORK_DIR, SCHLEUSE_LOG_PATH and SCHLEUSE_PID_PATH.
+PLAYER = _env("SCHLEUSE_PLAYER", "")
 
 VANILLA_VARIANTS = {
     "",
@@ -388,8 +393,10 @@ def process_one(pgn_name: str) -> None:
             str(MIN_MOVETIME),
             "--output",
             str(local_json),
-            str(local_pgn),
         ]
+        if PLAYER:
+            cmd += ["--player", PLAYER]
+        cmd.append(str(local_pgn))
         log(f"Running: {' '.join(shlex.quote(c) for c in cmd)}")
         try:
             proc = subprocess.run(
